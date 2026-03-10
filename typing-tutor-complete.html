@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Typing Tutor Pro - Complete Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --border: #bdc3c7;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding: 8px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .premium-btn {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .premium-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-bottom: 2px solid var(--border);
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+
+        .nav-tab {
+            padding: 8px 12px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+            font-size: 0.85rem;
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .content-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .content-section {
+            padding: 15px;
+            display: none;
+            min-height: 100%;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .lesson-card {
+            background: linear-gradient(135deg, var(--light) 0%, #f9f9f9 100%);
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lesson-card:hover:not(.locked) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .lesson-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .lesson-card.completed {
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.1) 0%, rgba(46, 204, 113, 0.1) 100%);
+            border-color: var(--success);
+        }
+
+        .lesson-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .lesson-title {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .lesson-status {
+            font-size: 0.75rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .lesson-interface {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            margin-bottom: 15px;
+        }
+
+        .lesson-keys {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            letter-spacing: 5px;
+        }
+
+        .practice-area {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .practice-text {
+            background: var(--light);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            line-height: 1.8;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            min-height: 60px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .metric-box {
+            background: linear-gradient(135deg, var(--light) 0%, #f9f9f9 100%);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--primary);
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 80px;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .test-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .test-btn {
+            padding: 12px;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .test-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .test-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .timer {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-align: center;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer.warning {
+            color: var(--warning);
+            animation: pulse 1s infinite;
+        }
+
+        .timer.danger {
+            color: var(--danger);
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .results-box {
+            background: linear-gradient(135deg, #fff8dc 0%, #fffacd 100%);
+            border: 2px solid var(--warning);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .result-stat {
+            margin: 10px 0;
+            font-size: 1rem;
+        }
+
+        .result-stat strong {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(135deg, var(--light) 0%, #f9f9f9 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            text-align: center;
+        }
+
+        .dashboard-label {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .pricing-card {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .pricing-card h4 {
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--warning);
+            margin: 8px 0;
+        }
+
+        .features-list {
+            list-style: none;
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin: 10px 0;
+            text-align: left;
+        }
+
+        .features-list li {
+            padding: 3px 0;
+        }
+
+        .features-list li:before {
+            content: "✓ ";
+            color: var(--success);
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+        }
+
+        h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .info-box {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .test-running {
+            background: rgba(39, 174, 96, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--success);
+            margin-bottom: 15px;
+        }
+
+        .test-running h3 {
+            color: var(--success);
+        }
+
+        .char-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            min-height: 40px;
+            line-height: 2;
+        }
+
+        .char {
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        .char.correct {
+            color: white;
+            background: var(--success);
+        }
+
+        .char.incorrect {
+            color: white;
+            background: var(--danger);
+        }
+
+        .char.current {
+            background: var(--primary);
+            color: white;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .header h1 {
+                font-size: 1.1rem;
+            }
+
+            .nav-tabs {
+                gap: 3px;
+                padding: 8px;
+            }
+
+            .nav-tab {
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+
+            .lesson-grid {
+                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            }
+
+            .timer {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .content-section {
+                padding: 10px;
+            }
+
+            button {
+                font-size: 0.8rem;
+                padding: 8px 10px;
+            }
+
+            .timer {
+                font-size: 1.8rem;
+            }
+
+            .lesson-keys {
+                font-size: 1.5rem;
+                letter-spacing: 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⌨️ Typing Tutor Pro</h1>
+            <div class="header-right">
+                <div class="user-info">Level: <span id="userLevel">Beginner</span></div>
+                <button class="premium-btn" onclick="switchTab('premium')">🌟 Premium</button>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('lessons')">📚 Lessons</button>
+            <button class="nav-tab" onclick="switchTab('practice')">✏️ Practice</button>
+            <button class="nav-tab" onclick="switchTab('tests')">⚡ Tests</button>
+            <button class="nav-tab" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="nav-tab" onclick="switchTab('premium')">💎 Premium</button>
+        </div>
+
+        <div class="content-wrapper">
+            <!-- Lessons Tab -->
+            <div id="lessons" class="content-section active">
+                <h2>Typing Lessons</h2>
+                <p>Complete lessons from beginner to advanced. Click on any lesson to start.</p>
+                
+                <div class="info-box">
+                    📌 Complete each lesson to unlock the next one. Practice makes perfect!
+                </div>
+
+                <div class="lesson-grid" id="lessonsGrid"></div>
+                <div id="lessonDetail"></div>
+            </div>
+
+            <!-- Practice Tab -->
+            <div id="practice" class="content-section">
+                <h2>Practice Mode</h2>
+                <p>Practice with various texts to improve your speed and accuracy.</p>
+
+                <div class="practice-area">
+                    <div class="practice-text" id="practiceText">The quick brown fox jumps over the lazy dog. This pangram contains every letter of the alphabet.</div>
+                    
+                    <textarea id="practiceInput" placeholder="Start typing here..." oninput="updatePracticeMetrics()"></textarea>
+
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <div class="metric-label">WPM</div>
+                            <div class="metric-value" id="practiceWPM">0</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Accuracy</div>
+                            <div class="metric-value" id="practiceAccuracy">0%</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Errors</div>
+                            <div class="metric-value" id="practiceErrors">0</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Time</div>
+                            <div class="metric-value" id="practiceTime">0s</div>
+                        </div>
+                    </div>
+
+                    <div class="buttons">
+                        <button class="btn-secondary" onclick="resetPractice()">Reset</button>
+                        <button class="btn-secondary" onclick="newPracticeText()">New Text</button>
+                        <button class="btn-primary" onclick="finishPractice()">Finish</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tests Tab -->
+            <div id="tests" class="content-section">
+                <h2>Speed Tests</h2>
+                <p>Take timed tests to measure your typing speed and accuracy.</p>
+
+                <div class="test-selection">
+                    <button class="test-btn" onclick="selectTest(3)">3 Min</button>
+                    <button class="test-btn" onclick="selectTest(5)">5 Min</button>
+                    <button class="test-btn" onclick="selectTest(10)">10 Min</button>
+                    <button class="test-btn" onclick="selectTest(15)">15 Min</button>
+                    <button class="test-btn" onclick="selectTest(20)">20 Min</button>
+                    <button class="test-btn" onclick="selectTest(25)">25 Min</button>
+                    <button class="test-btn" onclick="selectTest(30)">30 Min</button>
+                </div>
+
+                <div id="testContainer"></div>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="content-section">
+                <h2>Your Progress</h2>
+                <p>Track your improvement over time.</p>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="dashboard-label">Total Tests</div>
+                        <div class="dashboard-value" id="totalTests">0</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="dashboard-label">Best WPM</div>
+                        <div class="dashboard-value" id="bestWPM">0</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="dashboard-label">Avg Accuracy</div>
+                        <div class="dashboard-value" id="avgAccuracy">0%</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="dashboard-label">Lessons Done</div>
+                        <div class="dashboard-value" id="lessonsDone">0</div>
+                    </div>
+                </div>
+
+                <h3>Recent Tests</h3>
+                <div id="recentTests"></div>
+            </div>
+
+            <!-- Premium Tab -->
+            <div id="premium" class="content-section">
+                <h2>Premium Features</h2>
+                <p>Unlock advanced features to accelerate your learning.</p>
+
+                <div style="background: linear-gradient(135deg, rgba(243, 156, 18, 0.1) 0%, rgba(243, 156, 18, 0.05) 100%); padding: 15px; border-radius: 10px; border: 2px dashed var(--warning); margin-bottom: 15px;">
+                    <h3 style="color: var(--warning);">🔒 Premium Features</h3>
+                    <p>✓ Unlimited lessons and practice</p>
+                    <p>✓ Advanced analytics and reports</p>
+                    <p>✓ Certificates and achievements</p>
+                    <p>✓ Ad-free experience</p>
+                    <p>✓ Priority support</p>
+                </div>
+
+                <h3>Choose Your Plan</h3>
+                <div class="pricing-grid">
+                    <div class="pricing-card">
+                        <h4>Free</h4>
+                        <div class="price">₹0</div>
+                        <p style="color: #7f8c8d; font-size: 0.8rem;">Forever</p>
+                        <ul class="features-list">
+                            <li>5 Lessons</li>
+                            <li>Basic Practice</li>
+                            <li>3 Tests/day</li>
+                        </ul>
+                        <button class="btn-secondary" style="width: 100%; margin-top: 10px;">Current</button>
+                    </div>
+
+                    <div class="pricing-card">
+                        <h4>Monthly</h4>
+                        <div class="price">₹99</div>
+                        <p style="color: #7f8c8d; font-size: 0.8rem;">Per month</p>
+                        <ul class="features-list">
+                            <li>All Lessons</li>
+                            <li>Unlimited Tests</li>
+                            <li>Analytics</li>
+                            <li>No Ads</li>
+                        </ul>
+                        <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="purchase('monthly')">Buy Now</button>
+                    </div>
+
+                    <div class="pricing-card">
+                        <h4>Yearly</h4>
+                        <div class="price">₹499</div>
+                        <p style="color: #7f8c8d; font-size: 0.8rem;">Per year</p>
+                        <ul class="features-list">
+                            <li>All Premium</li>
+                            <li>Priority Support</li>
+                            <li>Certificates</li>
+                            <li>Best Value</li>
+                        </ul>
+                        <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="purchase('yearly')">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const LESSONS = [
+            { id: 1, title: "Home Row", keys: "asdfghjkl;", description: "Learn the home row keys - the foundation of touch typing" },
+            { id: 2, title: "Top Row", keys: "qwertyuiop", description: "Master the top row letters" },
+            { id: 3, title: "Bottom Row", keys: "zxcvbnm", description: "Practice the bottom row" },
+            { id: 4, title: "Numbers", keys: "1234567890", description: "Type numbers accurately" },
+            { id: 5, title: "Symbols", keys: "!@#$%^&*()", description: "Learn special characters" },
+            { id: 6, title: "Speed Drill 1", keys: "the quick brown fox jumps", description: "Common words and phrases" },
+            { id: 7, title: "Speed Drill 2", keys: "typing practice makes perfect always", description: "Longer phrases for speed" },
+            { id: 8, title: "Accuracy Focus", keys: "professional stenography typing master", description: "Precision typing exercises" },
+            { id: 9, title: "Mixed Keys", keys: "all keys combined practice test", description: "Random key combinations" },
+            { id: 10, title: "Advanced", keys: "stenography typing master professional", description: "Expert level training" },
+        ];
+
+        const PRACTICE_TEXTS = [
+            "The quick brown fox jumps over the lazy dog. This pangram contains every letter of the alphabet.",
+            "Stenography is the practice of writing in shorthand. It requires speed, accuracy, and consistent practice.",
+            "Professional typing requires dedication and daily practice. Your fingers will develop muscle memory over time.",
+            "Accuracy is more important than speed. Focus on typing correctly, and speed will follow naturally.",
+            "Regular practice sessions help improve your typing speed and accuracy. Dedicate time daily to your training.",
+            "The art of stenography has been practiced for centuries, evolving from ancient shorthand systems to modern digital recording technologies.",
+            "Communication is the foundation of human civilization, enabling the exchange of ideas, knowledge, and emotions across generations and cultures.",
+        ];
+
+        const TEST_TEXTS = [
+            "The history of technology demonstrates humanity's remarkable capacity for innovation and problem-solving, driving progress from simple tools to complex digital systems that connect billions of people worldwide. The development of writing, printing, electricity, and computing each represented revolutionary advances.",
+            "The natural world encompasses the extraordinary diversity of life, geological formations, and physical processes that have shaped Earth over billions of years. Ecology reveals the intricate interdependence of all living things.",
+            "The pursuit of knowledge has been central to human experience throughout history, driving the development of science, philosophy, and education as means of understanding the world and our place within it.",
+            "Professional stenographers play a crucial role in the legal system by recording court proceedings accurately and efficiently. Their work ensures that all testimony is preserved for future reference and appeals.",
+            "Education represents one of the most powerful tools for personal development and social progress, providing individuals with knowledge, skills, and opportunities to improve their lives.",
+        ];
+
+        let userStats = JSON.parse(localStorage.getItem('userStats')) || {
+            completedLessons: 0,
+            totalTests: 0,
+            bestWPM: 0,
+            avgAccuracy: 0,
+            testResults: [],
+            isPremium: false
+        };
+
+        let practiceStartTime = null;
+        let testActive = false;
+        let currentTestDuration = null;
+        let currentLesson = null;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tab === 'lessons') renderLessons();
+            if (tab === 'dashboard') updateDashboard();
+        }
+
+        function renderLessons() {
+            let html = '';
+            LESSONS.forEach((lesson, index) => {
+                const isCompleted = index < userStats.completedLessons;
+                const isLocked = index > userStats.completedLessons;
+                html += `
+                    <div class="lesson-card ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}" onclick="startLesson(${lesson.id})">
+                        <div class="lesson-number">${lesson.id}</div>
+                        <div class="lesson-title">${lesson.title}</div>
+                        <div class="lesson-status">${isCompleted ? '✓ Done' : isLocked ? '🔒' : '▶'}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('lessonsGrid').innerHTML = html;
+        }
+
+        function startLesson(id) {
+            currentLesson = LESSONS[id - 1];
+            const isLocked = id - 1 > userStats.completedLessons;
+            
+            if (isLocked) {
+                alert('Complete previous lessons first!');
+                return;
+            }
+
+            let html = `
+                <div class="lesson-interface">
+                    <h3>${currentLesson.title}</h3>
+                    <p>${currentLesson.description}</p>
+                    
+                    <div class="lesson-keys">${currentLesson.keys}</div>
+                    
+                    <div class="practice-area">
+                        <p style="margin-bottom: 8px; font-weight: 600;">Practice typing these keys:</p>
+                        <textarea id="lessonInput" placeholder="Type the keys shown above..." oninput="updateLessonMetrics()"></textarea>
+                        
+                        <div class="metrics-grid">
+                            <div class="metric-box">
+                                <div class="metric-label">WPM</div>
+                                <div class="metric-value" id="lessonWPM">0</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-label">Accuracy</div>
+                                <div class="metric-value" id="lessonAccuracy">0%</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-label">Errors</div>
+                                <div class="metric-value" id="lessonErrors">0</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-label">Time</div>
+                                <div class="metric-value" id="lessonTime">0s</div>
+                            </div>
+                        </div>
+                        
+                        <div class="buttons">
+                            <button class="btn-secondary" onclick="resetLesson()">Reset</button>
+                            <button class="btn-primary" onclick="completeLesson()">Complete Lesson</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('lessonDetail').innerHTML = html;
+            document.getElementById('lessonInput').focus();
+        }
+
+        let lessonStartTime = null;
+
+        function updateLessonMetrics() {
+            const input = document.getElementById('lessonInput');
+            const fullText = currentLesson.keys;
+
+            if (input.value.length === 0) {
+                lessonStartTime = null;
+                document.getElementById('lessonTime').textContent = '0s';
+                document.getElementById('lessonWPM').textContent = '0';
+                document.getElementById('lessonAccuracy').textContent = '0%';
+                document.getElementById('lessonErrors').textContent = '0';
+                return;
+            }
+
+            if (!lessonStartTime) lessonStartTime = Date.now();
+
+            const timeInSeconds = (Date.now() - lessonStartTime) / 1000;
+            const timeInMinutes = timeInSeconds / 60;
+
+            let correctChars = 0;
+            for (let i = 0; i < Math.max(input.value.length, fullText.length); i++) {
+                if (input.value[i] === fullText[i]) correctChars++;
+            }
+
+            const totalChars = Math.max(input.value.length, fullText.length);
+            const accuracy = totalChars > 0 ? ((correctChars / totalChars) * 100).toFixed(1) : 0;
+            const wpm = timeInMinutes > 0 ? Math.round((correctChars / 5) / timeInMinutes) : 0;
+            const errors = totalChars - correctChars;
+
+            document.getElementById('lessonTime').textContent = timeInSeconds.toFixed(1) + 's';
+            document.getElementById('lessonWPM').textContent = wpm;
+            document.getElementById('lessonAccuracy').textContent = accuracy + '%';
+            document.getElementById('lessonErrors').textContent = errors;
+        }
+
+        function resetLesson() {
+            document.getElementById('lessonInput').value = '';
+            lessonStartTime = null;
+            updateLessonMetrics();
+            document.getElementById('lessonInput').focus();
+        }
+
+        function completeLesson() {
+            const accuracy = parseFloat(document.getElementById('lessonAccuracy').textContent);
+            if (accuracy >= 80) {
+                userStats.completedLessons = Math.max(userStats.completedLessons, currentLesson.id);
+                localStorage.setItem('userStats', JSON.stringify(userStats));
+                alert('✅ Lesson completed! Next lesson unlocked!');
+                renderLessons();
+                document.getElementById('lessonDetail').innerHTML = '';
+            } else {
+                alert('⚠️ Accuracy must be at least 80% to complete this lesson. Keep practicing!');
+            }
+        }
+
+        function updatePracticeMetrics() {
+            const input = document.getElementById('practiceInput');
+            const fullText = document.getElementById('practiceText').textContent;
+
+            if (input.value.length === 0) {
+                practiceStartTime = null;
+                document.getElementById('practiceTime').textContent = '0s';
+                document.getElementById('practiceWPM').textContent = '0';
+                document.getElementById('practiceAccuracy').textContent = '0%';
+                document.getElementById('practiceErrors').textContent = '0';
+                return;
+            }
+
+            if (!practiceStartTime) practiceStartTime = Date.now();
+
+            const timeInSeconds = (Date.now() - practiceStartTime) / 1000;
+            const timeInMinutes = timeInSeconds / 60;
+
+            let correctChars = 0;
+            for (let i = 0; i < Math.max(input.value.length, fullText.length); i++) {
+                if (input.value[i] === fullText[i]) correctChars++;
+            }
+
+            const totalChars = Math.max(input.value.length, fullText.length);
+            const accuracy = totalChars > 0 ? ((correctChars / totalChars) * 100).toFixed(1) : 0;
+            const wpm = timeInMinutes > 0 ? Math.round((correctChars / 5) / timeInMinutes) : 0;
+            const errors = totalChars - correctChars;
+
+            document.getElementById('practiceTime').textContent = timeInSeconds.toFixed(1) + 's';
+            document.getElementById('practiceWPM').textContent = wpm;
+            document.getElementById('practiceAccuracy').textContent = accuracy + '%';
+            document.getElementById('practiceErrors').textContent = errors;
+        }
+
+        function resetPractice() {
+            document.getElementById('practiceInput').value = '';
+            practiceStartTime = null;
+            updatePracticeMetrics();
+            document.getElementById('practiceInput').focus();
+        }
+
+        function newPracticeText() {
+            const text = PRACTICE_TEXTS[Math.floor(Math.random() * PRACTICE_TEXTS.length)];
+            document.getElementById('practiceText').textContent = text;
+            resetPractice();
+        }
+
+        function finishPractice() {
+            alert('✅ Practice session completed!');
+            resetPractice();
+        }
+
+        function selectTest(duration) {
+            currentTestDuration = duration;
+            const testText = TEST_TEXTS[Math.floor(Math.random() * TEST_TEXTS.length)];
+
+            let html = `
+                <div class="test-running">
+                    <h3>Test: ${duration} Minutes</h3>
+                    <div class="timer" id="testTimer">${duration}:00</div>
+                </div>
+
+                <div class="practice-text">${testText}</div>
+
+                <textarea id="testInput" placeholder="Start typing..." autofocus></textarea>
+
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-label">WPM</div>
+                        <div class="metric-value" id="testWPM">0</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Accuracy</div>
+                        <div class="metric-value" id="testAccuracy">0%</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Errors</div>
+                        <div class="metric-value" id="testErrors">0</div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button class="btn-secondary" onclick="endTest()">End Test</button>
+                </div>
+            `;
+
+            document.getElementById('testContainer').innerHTML = html;
+            startTestTimer(duration, testText);
+        }
+
+        function startTestTimer(duration, testText) {
+            testActive = true;
+            let timeRemaining = duration * 60;
+            const startTime = Date.now();
+
+            const interval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                timeRemaining = (duration * 60) - elapsed;
+
+                const mins = Math.floor(timeRemaining / 60);
+                const secs = timeRemaining % 60;
+                document.getElementById('testTimer').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+                if (timeRemaining <= 60) {
+                    document.getElementById('testTimer').classList.add('danger');
+                } else if (timeRemaining <= 300) {
+                    document.getElementById('testTimer').classList.add('warning');
+                }
+
+                const input = document.getElementById('testInput').value;
+                let correctChars = 0;
+                for (let i = 0; i < Math.max(input.length, testText.length); i++) {
+                    if (input[i] === testText[i]) correctChars++;
+                }
+
+                const totalChars = Math.max(input.length, testText.length);
+                const accuracy = totalChars > 0 ? ((correctChars / totalChars) * 100).toFixed(1) : 0;
+                const wpm = elapsed > 0 ? Math.round((correctChars / 5) / (elapsed / 60)) : 0;
+
+                document.getElementById('testWPM').textContent = Math.max(0, wpm);
+                document.getElementById('testAccuracy').textContent = accuracy + '%';
+                document.getElementById('testErrors').textContent = totalChars - correctChars;
+
+                if (timeRemaining <= 0) {
+                    clearInterval(interval);
+                    finishTestSession(testText);
+                }
+            }, 100);
+        }
+
+        function endTest() {
+            testActive = false;
+            alert('Test ended!');
+            document.getElementById('testContainer').innerHTML = '';
+        }
+
+        function finishTestSession(testText) {
+            const input = document.getElementById('testInput').value;
+            const elapsed = currentTestDuration * 60;
+
+            let correctChars = 0;
+            for (let i = 0; i < Math.max(input.length, testText.length); i++) {
+                if (input[i] === testText[i]) correctChars++;
+            }
+
+            const totalChars = Math.max(input.length, testText.length);
+            const accuracy = parseFloat(((correctChars / totalChars) * 100).toFixed(1));
+            const wpm = Math.round((correctChars / 5) / (elapsed / 60));
+
+            userStats.totalTests++;
+            userStats.bestWPM = Math.max(userStats.bestWPM, wpm);
+            userStats.testResults.push({ wpm, accuracy, date: new Date().toLocaleDateString() });
+            
+            const avgAcc = userStats.testResults.reduce((a, b) => a + b.accuracy, 0) / userStats.testResults.length;
+            userStats.avgAccuracy = avgAcc.toFixed(1);
+            
+            localStorage.setItem('userStats', JSON.stringify(userStats));
+
+            alert(`✅ Test Complete!\n\nWPM: ${wpm}\nAccuracy: ${accuracy}%`);
+            document.getElementById('testContainer').innerHTML = '';
+        }
+
+        function updateDashboard() {
+            document.getElementById('totalTests').textContent = userStats.totalTests;
+            document.getElementById('bestWPM').textContent = userStats.bestWPM;
+            document.getElementById('avgAccuracy').textContent = userStats.avgAccuracy + '%';
+            document.getElementById('lessonsDone').textContent = userStats.completedLessons;
+
+            let recentHTML = '';
+            if (userStats.testResults.length > 0) {
+                userStats.testResults.slice(-5).reverse().forEach(result => {
+                    recentHTML += `<div style="padding: 10px; background: var(--light); border-radius: 5px; margin-bottom: 8px; border-left: 4px solid var(--primary);">
+                        <strong>${result.wpm} WPM</strong> • ${result.accuracy}% Accuracy • ${result.date}
+                    </div>`;
+                });
+            } else {
+                recentHTML = '<p>No tests yet. Take your first test!</p>';
+            }
+            document.getElementById('recentTests').innerHTML = recentHTML;
+        }
+
+        function purchase(plan) {
+            alert(`Thank you for your interest in ${plan} plan!\n\nThis would integrate with Razorpay or PayU payment gateway.`);
+        }
+
+        // Initialize
+        renderLessons();
+        updateDashboard();
+    </script>
+</body>
+</html>
